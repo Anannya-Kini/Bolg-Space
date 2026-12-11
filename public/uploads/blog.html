@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create a New Blog Post</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f3e7e9, #e3eeff);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            background: white;
+            border-radius: 8px;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: #6200ea;
+            margin: 0;
+        }
+
+        .new-post {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .new-post input, .new-post textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .new-post button {
+            padding: 10px;
+            background: #6200ea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .new-post button:hover {
+            background: #4500b5;
+        }
+
+        input[type="file"] {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #6200ea;
+            text-align: center;
+            display: block;
+            margin-top: 20px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Create a New Blog Post</h1>
+        </header>
+
+        <div class="new-post">
+            <h2>Blog Post Details</h2>
+            <input type="text" id="title" placeholder="Title" required>
+            <textarea id="content" placeholder="Write your blog content here..." rows="8" required></textarea>
+            <input type="file" id="file" name="file">
+            <button onclick="publishPost()">Publish</button>
+        </div>
+
+        <a href="/public/uploads/dashboard.html">Go to Dashboard</a>
+    </div>
+
+    <script>
+        function publishPost() {
+            const title = document.getElementById('title').value.trim();
+            const content = document.getElementById('content').value.trim();
+            const fileInput = document.getElementById('file');
+
+            if (title && content) {
+                let fileMessage = '';
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    fileMessage = `Attached file: ${file.name}`;
+                }
+
+                // Create a new blog post object
+                const newPost = {
+                    title: title,
+                    content: content,
+                    file: fileMessage
+                };
+
+                // Retrieve existing posts from localStorage, or initialize an empty array
+                let blogPosts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+                blogPosts.push(newPost);
+
+                // Save the updated blog posts to localStorage
+                localStorage.setItem('blogPosts', JSON.stringify(blogPosts));
+
+                alert(`Post Published!\nTitle: ${title}\nContent: ${content}\n${fileMessage}`);
+
+                // Clear the fields after publishing
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+                document.getElementById('file').value = '';
+            } else {
+                alert('Please fill in both the title and content.');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing Progress Dashboard</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f3e7e9, #e3eeff);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        h2 {
+            text-align: center;
+            color: #6200ea;
+        }
+
+        button {
+            float: right;
+            background-color: #6200ea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #4500b5;
+        }
+
+        #progress-summary {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        #progress-bar {
+            width: 100%;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        #progress {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0;
+            text-align: center;
+            line-height: 30px;
+            color: white;
+            transition: width 0.5s ease;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul li {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        a {
+            text-decoration: none;
+            color: #6200ea;
+            text-align: center;
+            display: block;
+            margin-top: 20px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Writing Progress Dashboard</h2>
+        <button onclick="logout()">Logout</button>
+
+        <div id="progress-summary">
+            <h3>Progress Summary</h3>
+            <p>Total Posts: <span id="total-posts">0</span></p>
+            <p>Published Posts: <span id="published-posts">0</span></p>
+        </div>
+
+        <div id="progress-bar">
+            <div id="progress">0%</div>
+        </div>
+
+        <h3>Your Blog Posts</h3>
+        <ul id="blog-list">
+            <!-- Blog posts will appear here -->
+        </ul>
+
+        <a href="/public/uploads/blog.html" onclick="createPost()">Create a New Blog Post</a>
+    </div>
+
+    <script>
+        // Load posts from localStorage if available
+        let blogPosts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+        let totalPosts = blogPosts.length;
+
+        // Update the progress based on the blog posts
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const totalPostsSpan = document.getElementById('total-posts');
+            const publishedPostsSpan = document.getElementById('published-posts');
+
+            totalPostsSpan.textContent = totalPosts;
+            publishedPostsSpan.textContent = totalPosts;
+
+            const progressPercentage = totalPosts * 10; // Assuming each post is 10% progress
+            progress.style.width = `${Math.min(progressPercentage, 100)}%`;
+            progress.textContent = `${Math.min(progressPercentage, 100)}%`;
+        }
+
+        // Add a new blog post
+        function createPost() {
+            const title = prompt('Enter the title of your blog post:');
+            const content = prompt('Enter the content of your blog post:');
+
+            if (title && content) {
+                // Create new blog post
+                const newPost = { title, content };
+
+                // Add the new post to the local storage
+                blogPosts.push(newPost);
+                localStorage.setItem('blogPosts', JSON.stringify(blogPosts));
+
+                // Update the UI with the new post
+                const blogList = document.getElementById('blog-list');
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${title}</strong><p>${content}</p>`;
+                blogList.appendChild(li);
+
+                // Update total posts and progress
+                totalPosts += 1;
+                updateProgress();
+            } else {
+                alert('Title and content cannot be empty.');
+            }
+        } 
+
+        // Logout and redirect to home.html
+        function logout() {
+            alert('Logging out...');
+            // Redirect to home.html
+            window.location.href = "/public/uploads/home.html";
+        }
+
+        // Initialize the dashboard with stored blog posts
+        function initDashboard() {   
+            const blogList = document.getElementById('blog-list');
+            if (blogPosts.length === 0) {
+                blogList.innerHTML = '<p>No blog posts available.</p>';
+            } else {
+                blogPosts.forEach(post => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${post.title}</strong><p>${post.content}</p>`;
+                    blogList.appendChild(li);
+                });
+            }
+            updateProgress();
+        }
+
+        // Run the initialization on page load
+        window.onload = initDashboard;
+    </script>
+
+</body>
+</html>
